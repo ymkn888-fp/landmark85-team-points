@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>85期 チーム集計</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#eef3ec; --surface:#ffffff; --surface2:#f4f7f1; --ink:#1d2a1e; --muted:#5d6d5e;
+--line:#d8e2d4; --green:#1e7a46; --green-dark:#14532d; --green-soft:#e2f2e4;
+--red:#d93a4e; --red-soft:#fde8eb; --amber:#e8a013; --amber-soft:#fdf3d7;
+--shadow:0 2px 10px rgba(20,60,35,.08);
+--radius:18px;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#10160f; --surface:#1a221a; --surface2:#212b21; --ink:#eef4ec; --muted:#a7b8a6;
+--line:#334233; --green:#4cc07a; --green-dark:#0f3d22; --green-soft:#1d3325;
+--red:#ff7085; --red-soft:#3a2027; --amber:#f2b63c; --amber-soft:#38300f;
+--shadow:0 2px 10px rgba(0,0,0,.35);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+overflow-x:clip; max-width:100%;
+}
+button,input,select,textarea{font:inherit;min-width:0;max-width:100%}
+button{cursor:pointer}
+img,svg{max-width:100%}
+.wrap{max-width:760px;width:100%;margin:0 auto;padding:0 14px 48px}
+
+/* ---- hero ---- */
+.hero{
+margin:0 -14px; padding:26px 20px 22px; color:#fff; position:relative; overflow:hidden;
+background:linear-gradient(135deg,#14532d 0%,#1e7a46 58%,#2f9e5f 100%);
+}
+.hero::after{
+content:"85"; position:absolute; right:-6px; top:-38px; font-family:"M PLUS Rounded 1c",sans-serif;
+font-size:170px; font-weight:800; color:rgba(255,255,255,.13); line-height:1; pointer-events:none;
+}
+.hero>.vs{font-size:13px;font-weight:700;letter-spacing:.14em;opacity:.92;overflow-wrap:break-word}
+.hero h1{
+margin:6px 0 4px; font-family:"M PLUS Rounded 1c",sans-serif; font-size:34px; font-weight:800; line-height:1.2;
+overflow-wrap:break-word;
+}
+.hero>.period{font-size:15px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.hero>.period>.left{
+display:inline-block;background:#fff;color:#14532d;border-radius:999px;
+padding:2px 12px;font-size:13px;font-weight:900;white-space:nowrap;
+}
+.prize{
+margin-top:16px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; position:relative; z-index:1;
+}
+.prize>div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 12px;min-width:0}
+.prize>div>.cap{font-size:12px;font-weight:900;letter-spacing:.1em}
+.prize>.win>.cap{color:#ffe08a}
+.prize>.lose>.cap{color:#ffc4cc}
+.prize>div>.body{font-size:14px;font-weight:700;line-height:1.45;margin-top:2px;overflow-wrap:break-word}
+
+/* ---- sections ---- */
+section.card{
+background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+box-shadow:var(--shadow); padding:18px 16px; margin-top:16px; min-width:0; max-width:100%;
+}
+h2{
+margin:0 0 4px; font-family:"M PLUS Rounded 1c",sans-serif; font-size:21px; font-weight:800;
+display:flex; align-items:center; gap:9px; flex-wrap:wrap; overflow-wrap:break-word; line-height:1.35;
+}
+h2>.num{
+flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;
+display:grid;place-items:center;font-size:16px;font-weight:800;
+}
+.sub{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.6;overflow-wrap:break-word}
+.note{
+background:var(--amber-soft); border:1px solid var(--amber); border-radius:12px;
+padding:10px 12px; font-size:13.5px; font-weight:700; line-height:1.6; margin-top:12px;
+overflow-wrap:break-word;
+}
+
+label.fld{display:block;font-size:13px;font-weight:900;color:var(--muted);margin:0 0 6px;letter-spacing:.04em}
+input[type="text"],input[type="date"]{
+display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+min-height:54px; border:2px solid var(--line); border-radius:14px;
+background:var(--surface2); color:var(--ink); padding:10px 14px; font-size:18px; font-weight:700;
+}
+/* iOS Safari gives date inputs an intrinsic width that can overflow the card;
+   dropping the native appearance makes the 100% width above actually apply. */
+input[type="date"]{
+-webkit-appearance:none; appearance:none;
+width:100%; inline-size:100%; max-width:100%; max-inline-size:100%;
+min-width:0; min-inline-size:0; box-sizing:border-box; text-align:left;
+}
+input[type="date"]::-webkit-date-and-time-value{min-width:0;text-align:left}
+input[type="date"]::-webkit-datetime-edit{min-width:0;padding:0}
+input[type="text"]:focus,input[type="date"]:focus{outline:none;border-color:var(--green)}
+.name-status{font-size:13px;font-weight:700;color:var(--green);margin-top:7px;min-height:18px;overflow-wrap:anywhere}
+
+/* ---- stepper rows ---- */
+.rows{display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{
+display:flex;align-items:center;gap:10px;background:var(--surface2);
+border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0;max-width:100%;
+}
+.row>.lab{flex:1 1 auto;min-width:0}
+.row>.lab>.t{font-size:16px;font-weight:900;line-height:1.3;overflow-wrap:break-word}
+.row>.lab>.u{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.badge{
+flex:none;background:var(--red-soft);color:var(--red);border-radius:999px;
+font-size:12.5px;font-weight:900;padding:3px 9px;white-space:nowrap;
+}
+.stepper{display:flex;align-items:center;gap:6px;flex:none}
+.stepper button{
+width:44px;height:48px;flex:none;border-radius:12px;border:2px solid var(--line);
+background:var(--surface);color:var(--ink);font-size:24px;font-weight:800;line-height:1;
+display:grid;place-items:center;touch-action:manipulation;padding:0;
+}
+.stepper button:active{background:var(--green-soft);border-color:var(--green)}
+.stepper input{
+width:58px;flex:none;height:48px;text-align:center;border:2px solid var(--line);border-radius:12px;
+background:var(--surface);color:var(--ink);font-size:20px;font-weight:900;padding:0;
+-moz-appearance:textfield;appearance:textfield;
+}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus{outline:none;border-color:var(--green)}
+.total-line{
+display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px;
+font-size:14px;font-weight:900;color:var(--muted);
+}
+.total-line>span:first-child{min-width:0;overflow-wrap:break-word}
+.total-line>span:last-child{white-space:nowrap}
+.total-line b{font-size:26px;color:var(--green);font-family:"M PLUS Rounded 1c",sans-serif}
+.big-btn{
+display:block;width:100%;max-width:100%;min-height:60px;margin-top:12px;border:none;border-radius:16px;
+background:var(--green);color:#fff;font-size:19px;font-weight:900;letter-spacing:.04em;
+font-family:"M PLUS Rounded 1c",sans-serif;box-shadow:0 4px 14px rgba(30,122,70,.35);
+touch-action:manipulation;padding:12px 14px;line-height:1.35;white-space:normal;overflow-wrap:break-word;
+}
+.big-btn:active{transform:translateY(1px)}
+.big-btn:disabled{opacity:.55;box-shadow:none}
+.big-btn.red{background:var(--red);box-shadow:0 4px 14px rgba(217,58,78,.35)}
+.big-btn.ghost{
+background:var(--surface);color:var(--green);border:2px solid var(--green);box-shadow:none;
+}
+.msg{margin-top:10px;font-size:14px;font-weight:800;line-height:1.55;display:none;border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;max-width:100%}
+.msg.ok{display:block;background:var(--green-soft);color:var(--green)}
+.msg.err{display:block;background:var(--red-soft);color:var(--red)}
+
+/* ---- overall ---- */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+@media (min-width:560px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;min-width:0}
+.stat>.v{font-family:"M PLUS Rounded 1c",sans-serif;font-size:27px;font-weight:800;line-height:1.15;color:var(--green);overflow-wrap:anywhere}
+.stat>.v.red{color:var(--red)}
+.stat>.k{font-size:12px;font-weight:900;color:var(--muted);margin-top:2px;overflow-wrap:break-word;line-height:1.4}
+.bar{height:16px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:14px;max-width:100%}
+.bar > i{display:block;height:100%;width:0;max-width:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),#57c785);transition:width 0.6s ease}
+.bar-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:900;color:var(--muted);margin-top:6px}
+.bar-cap b{color:var(--ink);font-size:16px;white-space:nowrap}
+
+/* ---- members ---- */
+.member{border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:10px;background:var(--surface);min-width:0;max-width:100%}
+.member>.head{display:flex;align-items:center;gap:8px 9px;flex-wrap:wrap}
+.rank{
+flex:none;width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);
+display:grid;place-items:center;font-size:14px;font-weight:900;align-self:center;
+}
+.rank.top{background:var(--amber);border-color:var(--amber);color:#fff}
+.member>.head>.name{flex:1 1 120px;min-width:0;font-size:18px;font-weight:900;overflow-wrap:anywhere;line-height:1.35}
+.member>.head>.pts{flex:none;margin-left:auto;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:19px;color:var(--green);white-space:nowrap;text-align:right}
+.member>.head>.pts small{color:var(--muted);font-size:13px;font-weight:700}
+.member>.bar{height:11px;margin-top:9px}
+.member>.rate{font-size:13px;font-weight:900;color:var(--muted);margin-top:5px;overflow-wrap:break-word}
+.member>.rate b{color:var(--red);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;min-width:0}
+.chip{
+background:var(--surface2);border:1px solid var(--line);border-radius:999px;
+font-size:12.5px;font-weight:700;padding:4px 10px;color:var(--muted);
+max-width:100%;overflow-wrap:anywhere;line-height:1.45;
+}
+.chip b{color:var(--ink);white-space:nowrap}
+.chip.done{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.chip.done b{color:var(--green)}
+.empty{color:var(--muted);font-weight:700;font-size:14.5px;line-height:1.7;padding:14px 4px;text-align:center;overflow-wrap:break-word}
+
+/* ---- today ---- */
+.today-row{
+display:flex;align-items:center;gap:8px 10px;padding:11px 2px;border-bottom:1px dashed var(--line);
+flex-wrap:wrap;min-width:0;
+}
+.today-row:last-child{border-bottom:none}
+.today-row>.nm{flex:0 1 auto;font-weight:900;font-size:16px;max-width:100%;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.today-row>.dt{flex:1 1 140px;min-width:0;color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.today-row>.p{flex:none;margin-left:auto;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:var(--red);font-size:17px;white-space:nowrap}
+@media (min-width:431px){.today-row>.nm{max-width:42%}}
+
+.rules{font-size:13.5px;line-height:1.9;color:var(--muted);font-weight:700;overflow-wrap:break-word}
+.rules b{color:var(--ink)}
+.refresh-row{display:flex;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.refresh-btn{
+min-height:44px;max-width:100%;padding:8px 18px;border-radius:999px;border:2px solid var(--line);
+background:var(--surface);color:var(--ink);font-weight:900;font-size:14px;
+white-space:normal;line-height:1.35;overflow-wrap:break-word;
+}
+.loading{
+text-align:center;padding:26px 10px;color:var(--muted);font-weight:900;font-size:15px;overflow-wrap:break-word;
+}
+.spin{
+width:34px;height:34px;margin:0 auto 10px;border-radius:50%;
+border:4px solid var(--line);border-top-color:var(--green);animation:sp 0.8s linear infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.bar>i{transition:none}}
+textarea#lineText{
+display:block;width:100%;max-width:100%;min-width:0;min-height:170px;border:2px solid var(--line);border-radius:14px;background:var(--surface2);
+color:var(--ink);padding:12px 14px;font-size:15px;line-height:1.7;font-weight:700;resize:vertical;
+white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;
+}
+.foot{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.8;overflow-wrap:break-word}
+
+/* ---- narrow phones (360-430px): keep every frame inside the screen ---- */
+@media (max-width:430px){
+.wrap{padding:0 12px 44px}
+.hero{margin:0 -12px;padding:22px 16px 20px}
+.hero h1{font-size:30px}
+.hero>.vs{letter-spacing:.08em}
+.prize{gap:8px}
+.prize>div{padding:9px 10px}
+.prize>div>.body{font-size:13.5px}
+section.card{padding:16px 13px}
+h2{font-size:19px}
+.row{gap:8px;padding:10px}
+.badge{display:none} /* point value is already shown under the label */
+.stepper{gap:5px}
+.stepper button{width:42px;height:48px}
+.stepper input{width:54px}
+.big-btn{font-size:17.5px}
+.stat>.v{font-size:24px}
+.member{padding:12px}
+.member>.head>.name{font-size:17px}
+.member>.head>.pts{font-size:17.5px}
+}
+@media (max-width:380px){
+.hero h1{font-size:28px}
+.hero>.period{font-size:14px}
+.prize>div>.body{font-size:13px}
+.row>.lab>.t{font-size:15px}
+.stepper button{width:40px}
+.stepper input{width:50px;font-size:19px}
+input[type="text"],input[type="date"]{font-size:17px;padding:10px 12px}
+.stat>.v{font-size:22px}
+.chip{font-size:12px;padding:4px 8px}
+.today-row>.nm{font-size:15px}
+}
+
+.quick{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.quick-btn{flex:1 1 30%;min-width:0;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);font-size:17px;font-weight:900;padding:8px 6px;overflow-wrap:anywhere;line-height:1.3;touch-action:manipulation}
+.quick-btn.sel{background:var(--green);border-color:var(--green);color:#fff}
+.row.neg{background:var(--red-soft)}
+.badge.neg{background:var(--red);color:#fff}
+.prize>div>.body{font-size:22px;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800}
+@media (max-width:430px){.quick-btn{flex-basis:30%;font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+<div class="vs">ICLP 85期 ・ チーム対抗ポイント勝負</div>
+<h1>85期 チーム集計</h1>
+<div class="period">やまけん・あいざわ・けんじ・ひっち・まゆこ</div>
+<div class="prize">
+<div class="win"><div class="cap">チーム合計</div><div class="body" id="heroTotal">読み込み中…</div></div>
+<div class="lose"><div class="cap">今日の合計</div><div class="body" id="heroToday">読み込み中…</div></div>
+</div>
+</header>
+
+<section class="card">
+<h2><span class="num">1</span>あなたの名前</h2>
+<p class="sub">名前を選ぶか入力してください。保存済みのその日の件数が自動で読み込まれます。</p>
+<div class="quick" id="quickNames"></div>
+<label class="fld" for="nameInput" style="margin-top:14px">名前（自由入力もOK）</label>
+<input type="text" id="nameInput" placeholder="例：やまけん" autocomplete="name" maxlength="40">
+<div class="name-status" id="nameStatus"></div>
+<div class="note">⚠ 名前は毎回まったく同じ表記で入れてください。表記が違うと別メンバーとして集計されてしまいます。</div>
+</section>
+
+<section class="card">
+<h2><span class="num">2</span>その日の件数を入れる</h2>
+<p class="sub">その日にできた件数を項目別に入れて保存してください。同じ日付で保存し直すと上書きされます（修正できます）。マイナス項目も件数で入れると、ポイント計算で引かれます。</p>
+<label class="fld" for="dayInput">日付</label>
+<input type="date" id="dayInput">
+<div style="height:14px"></div>
+<div class="rows" id="dailyRows"></div>
+<div class="total-line"><span>この日のポイント</span><span><b id="dailyTotal">0</b> P</span></div>
+<button class="big-btn red" id="saveDailyBtn" type="button">この日の件数を保存する</button>
+<div class="msg" id="dailyMsg" role="status"></div>
+</section>
+
+<section class="card">
+<h2>チーム合計</h2>
+<p class="sub">5人全員の累計ポイントと項目別の合計件数です。</p>
+<div id="overallBody"><div class="loading"><div class="spin"></div>集計を読み込んでいます…</div></div>
+</section>
+
+<section class="card">
+<h2 id="todayTitle">今日の入力</h2>
+<p class="sub">今日、誰が何を入れたかの一覧です。</p>
+<div id="todayBody"><div class="loading"><div class="spin"></div>読み込んでいます…</div></div>
+</section>
+
+<section class="card">
+<h2>メンバーごとのポイント</h2>
+<p class="sub">累計ポイントの多い順です。項目ごとは累計件数です。</p>
+<div id="memberBody"><div class="loading"><div class="spin"></div>読み込んでいます…</div></div>
+<div class="refresh-row"><button class="refresh-btn" id="refreshBtn" type="button">↻ 最新の集計に更新</button></div>
+</section>
+
+<section class="card">
+<h2>LINEに貼れるテキスト</h2>
+<p class="sub">チーム合計とメンバー別の累計です。コピーしてグループLINEに貼ってください。</p>
+<textarea id="lineText" readonly></textarea>
+<button class="big-btn ghost" id="copyBtn" type="button">テキストをコピーする</button>
+<div class="msg" id="copyMsg" role="status"></div>
+</section>
+
+<section class="card">
+<h2>ポイントのルール</h2>
+<div class="rules">
+<b>直R</b> 50P ／ <b>G→R</b> 30P ／ <b>G</b> 20P ／ <b>GL</b> 150P ／ <b>VP 4h</b> 30P<br>
+<b>コミット忘れ（完了）</b> −30P ／ <b>コミット遅れ（完了）</b> −15P ／ <b>CR遅刻・欠席</b> −10P<br>
+マイナス項目は件数を入れると、その分ポイントが引かれます。
+</div>
+</section>
+
+<p class="foot">このページのURLは85期の中だけで共有してください。<br>名前と件数だけを保存します。パスワードなどは扱いません。</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var BASE = "https://lfmhsawkrtjdcxxfcceb.supabase.co/rest/v1";
+var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmbWhzYXdrcnRqZGN4eGZjY2ViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2NjA2NjMsImV4cCI6MjExMDIzNjY2M30.XIYFW6fqZ8KILJKt-dCdUxH4GByjACKaTn4yqH2oqrE";
+var TABLE = "landmark85_team_daily";
+var MEMBERS = ["やまけん","あいざわ","けんじ","ひっち","まゆこ"];
+
+var ITEMS = [
+{ key:"direct_r", label:"直R", pt:50},
+{ key:"g_to_r", label:"G→R", pt:30},
+{ key:"g", label:"G", pt:20},
+{ key:"gl", label:"GL", pt:150},
+{ key:"vp4h", label:"VP 4h", pt:30},
+{ key:"commit_forget", label:"コミット忘れ（完了）", pt:-30},
+{ key:"commit_late", label:"コミット遅れ（完了）", pt:-15},
+{ key:"cr_late_absent", label:"CR遅刻・欠席", pt:-10}
+];
+
+var daily = [];
+var loadedName = null;
+var dataReady = false;
+
+function $(id){ return document.getElementById(id);}
+function esc(s){
+return String(s == null? "": s)
+.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function headers(extra){
+var h = { "apikey": KEY, "Authorization": "Bearer " + KEY};
+if (extra) for (var k in extra) h[k] = extra[k];
+return h;
+}
+function pad(n){ return (n < 10? "0": "") + n;}
+function todayStr(){
+try {
+var parts = new Intl.DateTimeFormat("en-CA", {
+timeZone:"Asia/Tokyo", year:"numeric", month:"2-digit", day:"2-digit"
+}).format(new Date());
+if (/^\d{4}-\d{2}-\d{2}$/.test(parts)) return parts;
+} catch(e){}
+var d = new Date();
+return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function mdLabel(ymd){
+var p = String(ymd).split("-");
+return parseInt(p[1],10) + "/" + parseInt(p[2],10);
+}
+function fmtPt(n){ return (n > 0? "+": "") + n + "P";}
+
+/* quick name buttons */
+$("quickNames").innerHTML = MEMBERS.map(function(n){
+return '<button type="button" class="quick-btn" data-name="' + esc(n) + '">' + esc(n) + '</button>';
+}).join("");
+$("quickNames").addEventListener("click", function(e){
+var btn = e.target.closest? e.target.closest("[data-name]"): null;
+if (!btn) return;
+$("nameInput").value = btn.getAttribute("data-name");
+applyNameToForms();
+try { localStorage.setItem("landmark85_team_name", currentName());} catch(err){}
+markQuick();
+});
+function markQuick(){
+var cur = currentName();
+Array.prototype.forEach.call(document.querySelectorAll(".quick-btn"), function(b){
+b.classList.toggle("sel", b.getAttribute("data-name") === cur);
+});
+}
+
+/* stepper rows */
+function buildRows(){
+var html = "";
+ITEMS.forEach(function(it){
+var neg = it.pt < 0;
+html += '<div class="row' + (neg? " neg": "") + '">'
++ '<div class="lab"><div class="t">' + esc(it.label) + '</div>'
++ '<div class="u">1件 = ' + fmtPt(it.pt) + '</div></div>'
++ '<span class="badge' + (neg? " neg": "") + '">' + fmtPt(it.pt) + '</span>'
++ '<div class="stepper">'
++ '<button type="button" data-step="-1" data-target="daily-' + it.key + '" aria-label="' + esc(it.label) + 'を1減らす">−</button>'
++ '<input type="number" id="daily-' + it.key + '" min="0" step="1" inputmode="numeric" value="0" aria-label="' + esc(it.label) + 'の件数">'
++ '<button type="button" data-step="1" data-target="daily-' + it.key + '" aria-label="' + esc(it.label) + 'を1増やす">＋</button>'
++ '</div></div>';
+});
+$("dailyRows").innerHTML = html;
+}
+buildRows();
+
+function readCount(id){
+var v = parseInt($(id).value, 10);
+if (isNaN(v) || v < 0) return 0;
+return Math.min(v, 9999);
+}
+function formValues(){
+var out = {};
+ITEMS.forEach(function(it){ out[it.key] = readCount("daily-" + it.key);});
+return out;
+}
+function setForm(vals){
+ITEMS.forEach(function(it){
+$("daily-" + it.key).value = vals && vals[it.key]? vals[it.key]: 0;
+});
+updateTotal();
+}
+function pointsOf(vals){
+var sum = 0;
+ITEMS.forEach(function(it){ sum += (vals[it.key] || 0) * it.pt;});
+return sum;
+}
+function updateTotal(){
+$("dailyTotal").textContent = pointsOf(formValues());
+}
+document.addEventListener("click", function(e){
+var btn = e.target.closest? e.target.closest("[data-step]"): null;
+if (!btn) return;
+var input = $(btn.getAttribute("data-target"));
+if (!input) return;
+var v = parseInt(input.value, 10);
+if (isNaN(v)) v = 0;
+v += parseInt(btn.getAttribute("data-step"), 10);
+if (v < 0) v = 0;
+if (v > 9999) v = 9999;
+input.value = v;
+updateTotal();
+});
+$("dailyRows").addEventListener("input", updateTotal);
+$("dailyRows").addEventListener("change", function(){
+ITEMS.forEach(function(it){
+$("daily-" + it.key).value = readCount("daily-" + it.key);
+});
+updateTotal();
+});
+
+function showMsg(id, text, ok){
+var el = $(id);
+el.textContent = text;
+el.className = "msg " + (ok? "ok": "err");
+}
+function clearMsg(id){ var el = $(id); el.textContent = ""; el.className = "msg";}
+
+function fetchAll(){
+return fetch(BASE + "/" + TABLE + "?select=*&order=day.asc", { headers: headers()})
+.then(function(res){
+if (!res.ok) throw new Error("http " + res.status);
+return res.json();
+}).then(function(data){
+daily = data || [];
+dataReady = true;
+});
+}
+function dailyRowFor(name, day){
+for (var i = 0; i < daily.length; i++)
+if (daily[i].name === name && daily[i].day === day) return daily[i];
+return null;
+}
+function rowToVals(row){
+var out = {};
+ITEMS.forEach(function(it){ out[it.key] = row? (row[it.key + "_count"] || 0): 0;});
+return out;
+}
+
+var nameInput = $("nameInput");
+try {
+var saved = localStorage.getItem("landmark85_team_name");
+if (saved) nameInput.value = saved;
+} catch(e){}
+$("dayInput").value = todayStr();
+
+function currentName(){ return nameInput.value.trim();}
+
+function applyNameToForms(){
+markQuick();
+if (!dataReady) return;
+var name = currentName();
+var status = $("nameStatus");
+if (!name){ status.textContent = ""; loadedName = null; return;}
+var d = dailyRowFor(name, $("dayInput").value);
+if (d){
+setForm(rowToVals(d));
+loadedName = name;
+status.textContent = "✓「" + name + "」さんの " + mdLabel($("dayInput").value) + " の保存済み件数を読み込みました（修正できます）";
+} else if (loadedName!== name){
+setForm(null);
+loadedName = name;
+status.textContent = "「" + name + "」さんの " + mdLabel($("dayInput").value) + " の入力はまだありません";
+} else {
+status.textContent = "「" + name + "」さんの " + mdLabel($("dayInput").value) + " の入力はまだありません";
+}
+}
+nameInput.addEventListener("input", applyNameToForms);
+nameInput.addEventListener("change", function(){
+try { localStorage.setItem("landmark85_team_name", currentName());} catch(e){}
+});
+$("dayInput").addEventListener("change", function(){
+if (!dataReady) return;
+var name = currentName();
+if (!name) return;
+var d = dailyRowFor(name, $("dayInput").value);
+setForm(rowToVals(d));
+$("nameStatus").textContent = d
+? "✓ " + mdLabel($("dayInput").value) + " の保存済み件数を読み込みました（修正できます）"
+: mdLabel($("dayInput").value) + " の入力はまだありません";
+});
+
+$("saveDailyBtn").addEventListener("click", function(){
+var name = currentName();
+if (!name){
+showMsg("dailyMsg", "先に①で名前を選んでください。", false);
+nameInput.focus();
+nameInput.scrollIntoView({ behavior:"smooth", block:"center"});
+return;
+}
+var day = $("dayInput").value;
+if (!day){ showMsg("dailyMsg", "日付を選んでください。", false); return;}
+var vals = formValues();
+var payload = { name: name, day: day, updated_at: new Date().toISOString()};
+ITEMS.forEach(function(it){ payload[it.key + "_count"] = vals[it.key];});
+var btn = this;
+btn.disabled = true; btn.textContent = "保存しています…";
+clearMsg("dailyMsg");
+fetch(BASE + "/" + TABLE, {
+method: "POST",
+headers: headers({
+"Content-Type": "application/json",
+"Prefer": "resolution=merge-duplicates,return=representation"
+}),
+body: JSON.stringify(payload)
+}).then(function(res){
+if (!res.ok) return res.text().then(function(t){ throw new Error(res.status + " " + t);});
+return res.json();
+}).then(function(){ return fetchAll();})
+.then(function(){
+loadedName = name;
+try { localStorage.setItem("landmark85_team_name", name);} catch(e){}
+renderAll();
+showMsg("dailyMsg", "✓「" + name + "」さんの " + mdLabel(day) + " の件数（" + pointsOf(vals) + "P）を保存しました！", true);
+})
+.catch(function(err){
+showMsg("dailyMsg", "保存できませんでした。電波の良いところでもう一度押してください。（" + err.message + "）", false);
+})
+.then(function(){ btn.disabled = false; btn.textContent = "この日の件数を保存する";});
+});
+
+function aggregate(){
+var members = {};
+function ensure(name){
+if (!members[name]){
+members[name] = { name:name, cum:{}, today:{}};
+ITEMS.forEach(function(it){ members[name].cum[it.key] = 0; members[name].today[it.key] = 0;});
+}
+return members[name];
+}
+MEMBERS.forEach(ensure);
+var today = todayStr();
+daily.forEach(function(d){
+var m = ensure(d.name);
+ITEMS.forEach(function(it){
+m.cum[it.key] += d[it.key + "_count"] || 0;
+if (d.day === today) m.today[it.key] += d[it.key + "_count"] || 0;
+});
+});
+var list = Object.keys(members).map(function(k){
+var m = members[k];
+m.cumPts = pointsOf(m.cum);
+m.todayPts = pointsOf(m.today);
+m.hasToday = daily.some(function(d){ return d.name === m.name && d.day === today;});
+return m;
+});
+list.sort(function(a,b){
+if (b.cumPts!== a.cumPts) return b.cumPts - a.cumPts;
+return MEMBERS.indexOf(a.name) - MEMBERS.indexOf(b.name);
+});
+return list;
+}
+
+function detailText(vals){
+var parts = [];
+ITEMS.forEach(function(it){
+if (vals[it.key]) parts.push(it.label + " " + vals[it.key] + "件");
+});
+return parts.length? parts.join("・"): "件数なし";
+}
+
+function renderAll(){
+var members = aggregate();
+var today = todayStr();
+var totalPts = 0, todayPts = 0;
+var cumCounts = {};
+ITEMS.forEach(function(it){ cumCounts[it.key] = 0;});
+members.forEach(function(m){
+totalPts += m.cumPts;
+todayPts += m.todayPts;
+ITEMS.forEach(function(it){ cumCounts[it.key] += m.cum[it.key];});
+});
+$("heroTotal").textContent = totalPts + "P";
+$("heroToday").textContent = todayPts + "P";
+$("todayTitle").textContent = "今日（" + mdLabel(today) + "）の入力";
+
+$("overallBody").innerHTML =
+'<div class="stats">'
++ '<div class="stat"><div class="v">' + totalPts + 'P</div><div class="k">チーム合計（累計）</div></div>'
++ '<div class="stat"><div class="v red">' + todayPts + 'P</div><div class="k">今日の合計</div></div>'
++ '<div class="stat"><div class="v">' + members.filter(function(m){ return m.hasToday;}).length + '人</div><div class="k">今日入力した人</div></div>'
++ '<div class="stat"><div class="v">' + members.length + '人</div><div class="k">メンバー</div></div>'
++ '</div>'
++ '<div class="chips">' + ITEMS.map(function(it){
+return '<span class="chip' + (cumCounts[it.key]? " done": "") + '">' + esc(it.label) + ' <b>' + cumCounts[it.key] + '件</b></span>';
+}).join("") + '</div>';
+
+var todayRows = members.filter(function(m){ return m.hasToday;});
+$("todayBody").innerHTML = todayRows.length? todayRows.map(function(m){
+return '<div class="today-row"><span class="nm">' + esc(m.name) + '</span>'
++ '<span class="dt">' + esc(detailText(m.today)) + '</span>'
++ '<span class="p">' + m.todayPts + 'P</span></div>';
+}).join(""): '<div class="empty">今日の入力はまだありません。<br>①で名前を選んで、②から入れてください。</div>';
+
+$("memberBody").innerHTML = members.map(function(m, i){
+return '<div class="member"><div class="head">'
++ '<span class="rank' + (i === 0 && m.cumPts > 0? " top": "") + '">' + (i + 1) + '</span>'
++ '<span class="name">' + esc(m.name) + '</span>'
++ '<span class="pts">' + m.cumPts + 'P <small>今日 ' + m.todayPts + 'P</small></span>'
++ '</div><div class="chips">' + ITEMS.map(function(it){
+return '<span class="chip' + (m.cum[it.key]? " done": "") + '">' + esc(it.label) + ' <b>' + m.cum[it.key] + '</b></span>';
+}).join("") + '</div></div>';
+}).join("");
+
+var lines = ["" + mdLabel(today) + "時点",
+"チーム合計 " + totalPts + "P（今日 " + todayPts + "P）"];
+members.forEach(function(m){
+lines.push(m.name + " " + m.cumPts + "P（今日 " + m.todayPts + "P）");
+});
+lines.push(detailText(cumCounts));
+$("lineText").value = lines.join("\n");
+}
+
+$("refreshBtn").addEventListener("click", function(){
+var btn = this;
+btn.disabled = true; btn.textContent = "読み込んでいます…";
+fetchAll().then(function(){ renderAll(); applyNameToForms();})
+.catch(function(){ showMsg("dailyMsg", "読み込めませんでした。もう一度押してください。", false);})
+.then(function(){ btn.disabled = false; btn.textContent = "↻ 最新の集計に更新";});
+});
+
+$("copyBtn").addEventListener("click", function(){
+var ta = $("lineText");
+function done(){ showMsg("copyMsg", "✓ コピーしました。LINEに貼ってください。", true);}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(ta.value).then(done, function(){
+ta.select(); document.execCommand("copy"); done();
+});
+} else {
+ta.select(); document.execCommand("copy"); done();
+}
+});
+
+markQuick();
+fetchAll().then(function(){
+renderAll();
+applyNameToForms();
+}).catch(function(err){
+$("overallBody").innerHTML = '<div class="empty">集計を読み込めませんでした。<br>電波の良いところで再読み込みしてください。</div>';
+$("todayBody").innerHTML = '<div class="empty">読み込めませんでした。</div>';
+$("memberBody").innerHTML = '<div class="empty">読み込めませんでした。</div>';
+$("heroTotal").textContent = "—";
+$("heroToday").textContent = "—";
+});
+})();
+
+</script>
+</body>
+</html>
