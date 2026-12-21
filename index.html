@@ -294,7 +294,16 @@ input[type="text"],input[type="date"]{font-size:17px;padding:10px 12px}
 </section>
 
 <section class="card">
-<h2><span class="num">2</span>その日の件数を入れる</h2>
+<h2><span class="num">2</span>期間の目標を決める</h2>
+<p class="sub">①で選んだ人の、期間全体の目標件数を項目別に入れて保存してください。マイナス項目は「0件」が目標なら0のままでOKです。あとから変更もできます。</p>
+<div class="rows" id="goalRows"></div>
+<div class="total-line"><span>目標ポイント</span><span><b id="goalTotal">0</b> P</span></div>
+<button class="big-btn" id="saveGoalBtn" type="button">目標を保存する</button>
+<div class="msg" id="goalMsg" role="status"></div>
+</section>
+
+<section class="card">
+<h2><span class="num">3</span>その日の件数を入れる</h2>
 <p class="sub">その日にできた件数を項目別に入れて保存してください。同じ日付で保存し直すと上書きされます（修正できます）。マイナス項目も件数で入れると、ポイント計算で引かれます。</p>
 <label class="fld" for="dayInput">日付</label>
 <input type="date" id="dayInput">
@@ -319,14 +328,14 @@ input[type="text"],input[type="date"]{font-size:17px;padding:10px 12px}
 
 <section class="card">
 <h2>メンバーごとのポイント</h2>
-<p class="sub">累計ポイントの多い順です。項目ごとは累計件数です。</p>
+<p class="sub">累計ポイントの多い順です。項目ごとは「累計件数/目標件数」です。</p>
 <div id="memberBody"><div class="loading"><div class="spin"></div>読み込んでいます…</div></div>
 <div class="refresh-row"><button class="refresh-btn" id="refreshBtn" type="button">↻ 最新の集計に更新</button></div>
 </section>
 
 <section class="card">
 <h2>LINEに貼れるテキスト</h2>
-<p class="sub">チーム合計とメンバー別の累計です。コピーしてグループLINEに貼ってください。</p>
+<p class="sub">チーム合計・目標・達成率とメンバー別の累計です。コピーしてグループLINEに貼ってください。</p>
 <textarea id="lineText" readonly></textarea>
 <button class="big-btn ghost" id="copyBtn" type="button">テキストをコピーする</button>
 <div class="msg" id="copyMsg" role="status"></div>
@@ -351,6 +360,7 @@ input[type="text"],input[type="date"]{font-size:17px;padding:10px 12px}
 var BASE = "https://lfmhsawkrtjdcxxfcceb.supabase.co/rest/v1";
 var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmbWhzYXdrcnRqZGN4eGZjY2ViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2NjA2NjMsImV4cCI6MjExMDIzNjY2M30.XIYFW6fqZ8KILJKt-dCdUxH4GByjACKaTn4yqH2oqrE";
 var TABLE = "landmark85_team_daily";
+var GOAL_TABLE = "landmark85_team_goals";
 var MEMBERS = ["やまけん","あいざわ","けんじ","ひっち","まゆこ"];
 
 var ITEMS = [
@@ -365,6 +375,7 @@ var ITEMS = [
 ];
 
 var daily = [];
+var goals = [];
 var loadedName = null;
 var dataReady = false;
 
@@ -416,37 +427,39 @@ b.classList.toggle("sel", b.getAttribute("data-name") === cur);
 }
 
 /* stepper rows */
-function buildRows(){
+function buildRows(prefix, containerId){
 var html = "";
 ITEMS.forEach(function(it){
 var neg = it.pt < 0;
 html += '<div class="row' + (neg? " neg": "") + '">'
 + '<div class="lab"><div class="t">' + esc(it.label) + '</div>'
-+ '<div class="u">1件 = ' + fmtPt(it.pt) + '</div></div>'
++ '<div class="u">1件 = ' + fmtPt(it.pt) + (neg? "（目標は0件が理想）": "") + '</div></div>'
 + '<span class="badge' + (neg? " neg": "") + '">' + fmtPt(it.pt) + '</span>'
 + '<div class="stepper">'
-+ '<button type="button" data-step="-1" data-target="daily-' + it.key + '" aria-label="' + esc(it.label) + 'を1減らす">−</button>'
-+ '<input type="number" id="daily-' + it.key + '" min="0" step="1" inputmode="numeric" value="0" aria-label="' + esc(it.label) + 'の件数">'
-+ '<button type="button" data-step="1" data-target="daily-' + it.key + '" aria-label="' + esc(it.label) + 'を1増やす">＋</button>'
++ '<button type="button" data-step="-1" data-target="' + prefix + '-' + it.key + '" aria-label="' + esc(it.label) + 'を1減らす">−</button>'
++ '<input type="number" id="' + prefix + '-' + it.key + '" min="0" step="1" inputmode="numeric" value="0" aria-label="' + esc(it.label) + 'の件数">'
++ '<button type="button" data-step="1" data-target="' + prefix + '-' + it.key + '" aria-label="' + esc(it.label) + 'を1増やす">＋</button>'
 + '</div></div>';
 });
-$("dailyRows").innerHTML = html;
+$(containerId).innerHTML = html;
 }
-buildRows();
+buildRows("goal", "goalRows");
+buildRows("daily", "dailyRows");
 
 function readCount(id){
 var v = parseInt($(id).value, 10);
 if (isNaN(v) || v < 0) return 0;
 return Math.min(v, 9999);
 }
-function formValues(){
+function formValues(prefix){
 var out = {};
-ITEMS.forEach(function(it){ out[it.key] = readCount("daily-" + it.key);});
+ITEMS.forEach(function(it){ out[it.key] = readCount(prefix + "-" + it.key);});
 return out;
 }
-function setForm(vals){
+function setForm(vals, prefix){
+prefix = prefix || "daily";
 ITEMS.forEach(function(it){
-$("daily-" + it.key).value = vals && vals[it.key]? vals[it.key]: 0;
+$(prefix + "-" + it.key).value = vals && vals[it.key]? vals[it.key]: 0;
 });
 updateTotal();
 }
@@ -456,7 +469,8 @@ ITEMS.forEach(function(it){ sum += (vals[it.key] || 0) * it.pt;});
 return sum;
 }
 function updateTotal(){
-$("dailyTotal").textContent = pointsOf(formValues());
+$("dailyTotal").textContent = pointsOf(formValues("daily"));
+$("goalTotal").textContent = pointsOf(formValues("goal"));
 }
 document.addEventListener("click", function(e){
 var btn = e.target.closest? e.target.closest("[data-step]"): null;
@@ -471,12 +485,15 @@ if (v > 9999) v = 9999;
 input.value = v;
 updateTotal();
 });
-$("dailyRows").addEventListener("input", updateTotal);
-$("dailyRows").addEventListener("change", function(){
+["dailyRows","goalRows"].forEach(function(cid){
+$(cid).addEventListener("input", updateTotal);
+$(cid).addEventListener("change", function(){
+var prefix = cid === "goalRows"? "goal": "daily";
 ITEMS.forEach(function(it){
-$("daily-" + it.key).value = readCount("daily-" + it.key);
+$(prefix + "-" + it.key).value = readCount(prefix + "-" + it.key);
 });
 updateTotal();
+});
 });
 
 function showMsg(id, text, ok){
@@ -487,14 +504,25 @@ el.className = "msg " + (ok? "ok": "err");
 function clearMsg(id){ var el = $(id); el.textContent = ""; el.className = "msg";}
 
 function fetchAll(){
-return fetch(BASE + "/" + TABLE + "?select=*&order=day.asc", { headers: headers()})
-.then(function(res){
+function get(path){
+return fetch(BASE + path, { headers: headers()}).then(function(res){
 if (!res.ok) throw new Error("http " + res.status);
 return res.json();
-}).then(function(data){
-daily = data || [];
+});
+}
+return Promise.all([
+get("/" + TABLE + "?select=*&order=day.asc"),
+get("/" + GOAL_TABLE + "?select=*")
+]).then(function(r){
+daily = r[0] || [];
+goals = r[1] || [];
 dataReady = true;
 });
+}
+function goalRowFor(name){
+for (var i = 0; i < goals.length; i++)
+if (goals[i].name === name) return goals[i];
+return null;
 }
 function dailyRowFor(name, day){
 for (var i = 0; i < daily.length; i++)
@@ -521,7 +549,9 @@ markQuick();
 if (!dataReady) return;
 var name = currentName();
 var status = $("nameStatus");
-if (!name){ status.textContent = ""; loadedName = null; return;}
+if (!name){ status.textContent = ""; loadedName = null; setForm(null, "goal"); return;}
+var g = goalRowFor(name);
+setForm(rowToVals(g), "goal");
 var d = dailyRowFor(name, $("dayInput").value);
 if (d){
 setForm(rowToVals(d));
@@ -560,7 +590,7 @@ return;
 }
 var day = $("dayInput").value;
 if (!day){ showMsg("dailyMsg", "日付を選んでください。", false); return;}
-var vals = formValues();
+var vals = formValues("daily");
 var payload = { name: name, day: day, updated_at: new Date().toISOString()};
 ITEMS.forEach(function(it){ payload[it.key + "_count"] = vals[it.key];});
 var btn = this;
@@ -589,12 +619,48 @@ showMsg("dailyMsg", "保存できませんでした。電波の良いところ�
 .then(function(){ btn.disabled = false; btn.textContent = "この日の件数を保存する";});
 });
 
+$("saveGoalBtn").addEventListener("click", function(){
+var name = currentName();
+if (!name){
+showMsg("goalMsg", "先に①で名前を選んでください。", false);
+nameInput.focus();
+nameInput.scrollIntoView({ behavior:"smooth", block:"center"});
+return;
+}
+var vals = formValues("goal");
+var payload = { name: name, updated_at: new Date().toISOString()};
+ITEMS.forEach(function(it){ payload[it.key + "_count"] = vals[it.key];});
+var btn = this;
+btn.disabled = true; btn.textContent = "保存しています…";
+clearMsg("goalMsg");
+fetch(BASE + "/" + GOAL_TABLE, {
+method: "POST",
+headers: headers({
+"Content-Type": "application/json",
+"Prefer": "resolution=merge-duplicates,return=representation"
+}),
+body: JSON.stringify(payload)
+}).then(function(res){
+if (!res.ok) return res.text().then(function(t){ throw new Error(res.status + " " + t);});
+return res.json();
+}).then(function(){ return fetchAll();})
+.then(function(){
+try { localStorage.setItem("landmark85_team_name", name);} catch(e){}
+renderAll();
+showMsg("goalMsg", "✓「" + name + "」さんの目標（" + pointsOf(vals) + "P）を保存しました！", true);
+})
+.catch(function(err){
+showMsg("goalMsg", "保存できませんでした。電波の良いところでもう一度押してください。（" + err.message + "）", false);
+})
+.then(function(){ btn.disabled = false; btn.textContent = "目標を保存する";});
+});
+
 function aggregate(){
 var members = {};
 function ensure(name){
 if (!members[name]){
-members[name] = { name:name, cum:{}, today:{}};
-ITEMS.forEach(function(it){ members[name].cum[it.key] = 0; members[name].today[it.key] = 0;});
+members[name] = { name:name, cum:{}, today:{}, goal:{}, hasGoal:false};
+ITEMS.forEach(function(it){ members[name].cum[it.key] = 0; members[name].today[it.key] = 0; members[name].goal[it.key] = 0;});
 }
 return members[name];
 }
@@ -607,10 +673,17 @@ m.cum[it.key] += d[it.key + "_count"] || 0;
 if (d.day === today) m.today[it.key] += d[it.key + "_count"] || 0;
 });
 });
+goals.forEach(function(g){
+var m = ensure(g.name);
+m.hasGoal = true;
+ITEMS.forEach(function(it){ m.goal[it.key] = g[it.key + "_count"] || 0;});
+});
 var list = Object.keys(members).map(function(k){
 var m = members[k];
 m.cumPts = pointsOf(m.cum);
 m.todayPts = pointsOf(m.today);
+m.goalPts = pointsOf(m.goal);
+m.rate = m.hasGoal && m.goalPts > 0? Math.round(m.cumPts / m.goalPts * 100): null;
 m.hasToday = daily.some(function(d){ return d.name === m.name && d.day === today;});
 return m;
 });
@@ -632,12 +705,13 @@ return parts.length? parts.join("・"): "件数なし";
 function renderAll(){
 var members = aggregate();
 var today = todayStr();
-var totalPts = 0, todayPts = 0;
+var totalPts = 0, todayPts = 0, goalPts = 0;
 var cumCounts = {};
 ITEMS.forEach(function(it){ cumCounts[it.key] = 0;});
 members.forEach(function(m){
 totalPts += m.cumPts;
 todayPts += m.todayPts;
+if (m.hasGoal) goalPts += m.goalPts;
 ITEMS.forEach(function(it){ cumCounts[it.key] += m.cum[it.key];});
 });
 $("heroTotal").textContent = totalPts + "P";
@@ -651,8 +725,14 @@ $("overallBody").innerHTML =
 + '<div class="stat"><div class="v">' + members.filter(function(m){ return m.hasToday;}).length + '人</div><div class="k">今日入力した人</div></div>'
 + '<div class="stat"><div class="v">' + members.length + '人</div><div class="k">メンバー</div></div>'
 + '</div>'
++ (goalPts > 0
+? '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, totalPts / goalPts * 100)) + '%"></i></div>'
++ '<div class="bar-cap"><span>チーム目標 <b>' + goalPts + 'P</b></span><span>達成率 <b>' + Math.round(totalPts / goalPts * 100) + '%</b></span></div>'
+: '<div class="note">まだ目標が設定されていません。②で各自の目標を入れてください。</div>')
 + '<div class="chips">' + ITEMS.map(function(it){
-return '<span class="chip' + (cumCounts[it.key]? " done": "") + '">' + esc(it.label) + ' <b>' + cumCounts[it.key] + '件</b></span>';
+var gt = 0;
+members.forEach(function(m){ if (m.hasGoal) gt += m.goal[it.key];});
+return '<span class="chip' + (cumCounts[it.key]? " done": "") + '">' + esc(it.label) + ' <b>' + cumCounts[it.key] + '/' + gt + '件</b></span>';
 }).join("") + '</div>';
 
 var todayRows = members.filter(function(m){ return m.hasToday;});
@@ -660,22 +740,28 @@ $("todayBody").innerHTML = todayRows.length? todayRows.map(function(m){
 return '<div class="today-row"><span class="nm">' + esc(m.name) + '</span>'
 + '<span class="dt">' + esc(detailText(m.today)) + '</span>'
 + '<span class="p">' + m.todayPts + 'P</span></div>';
-}).join(""): '<div class="empty">今日の入力はまだありません。<br>①で名前を選んで、②から入れてください。</div>';
+}).join(""): '<div class="empty">今日の入力はまだありません。<br>①で名前を選んで、③から入れてください。</div>';
 
 $("memberBody").innerHTML = members.map(function(m, i){
 return '<div class="member"><div class="head">'
 + '<span class="rank' + (i === 0 && m.cumPts > 0? " top": "") + '">' + (i + 1) + '</span>'
 + '<span class="name">' + esc(m.name) + '</span>'
-+ '<span class="pts">' + m.cumPts + 'P <small>今日 ' + m.todayPts + 'P</small></span>'
-+ '</div><div class="chips">' + ITEMS.map(function(it){
-return '<span class="chip' + (m.cum[it.key]? " done": "") + '">' + esc(it.label) + ' <b>' + m.cum[it.key] + '</b></span>';
++ '<span class="pts">' + m.cumPts + 'P <small>' + (m.hasGoal? "目標 " + m.goalPts + "P": "目標未設定") + '・今日 ' + m.todayPts + 'P</small></span>'
++ '</div>'
++ (m.rate !== null
+? '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, m.rate)) + '%"></i></div>'
++ '<div class="rate">達成率 <b>' + m.rate + '%</b>（' + m.cumPts + 'P / 目標 ' + m.goalPts + 'P）</div>'
+: '<div class="rate">' + (m.hasGoal? "目標ポイントが0以下のため達成率は表示されません": "目標はまだ設定されていません") + '</div>')
++ '<div class="chips">' + ITEMS.map(function(it){
+var done = m.hasGoal && ((it.pt >= 0 && m.cum[it.key] >= m.goal[it.key]) || (it.pt < 0 && m.cum[it.key] <= m.goal[it.key]));
+return '<span class="chip' + (done? " done": "") + '">' + esc(it.label) + ' <b>' + m.cum[it.key] + '/' + (m.hasGoal? m.goal[it.key]: "—") + '</b></span>';
 }).join("") + '</div></div>';
 }).join("");
 
 var lines = ["" + mdLabel(today) + "時点",
-"チーム合計 " + totalPts + "P（今日 " + todayPts + "P）"];
+"チーム合計 " + totalPts + "P" + (goalPts > 0? " / 目標 " + goalPts + "P（達成率 " + Math.round(totalPts / goalPts * 100) + "%）": "") + "（今日 " + todayPts + "P）"];
 members.forEach(function(m){
-lines.push(m.name + " " + m.cumPts + "P（今日 " + m.todayPts + "P）");
+lines.push(m.name + " " + m.cumPts + "P" + (m.hasGoal? " / 目標 " + m.goalPts + "P" + (m.rate !== null? "（" + m.rate + "%）": ""): "（目標未設定）") + "（今日 " + m.todayPts + "P）");
 });
 lines.push(detailText(cumCounts));
 $("lineText").value = lines.join("\n");
